@@ -1,0 +1,127 @@
+"""Automated unit and end-to-end integration tests for DataPulse-Agent."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import pytest
+
+from datapulse.config import AgentConfig
+from datapulse.graph import DataPulseAgent
+from datapulse.report.ledger import evaluate_report_quality
+
+
+def _make_synthetic_commerce_csv(path: Path, n: int = 800) -> Path:
+    rng = np.random.default_rng(42)
+    dates = pd.date_range("2025-01-01", periods=n, freq="2h")
+    qty = rng.integers(1, 25, size=n).astype(float)
+    price = np.round(rng.lognormal(mean=2.0, sigma=0.6, size=n), 2)
+    inv = [f"INV{10000 + i // 3}" for i in range(n)]
+    # Inject dirty data: cancellations, negative qty, duplicates, missing customer IDs, extreme outliers
+    for idx in range(0, 30):
+        inv[idx] = f"C{10000 + idx}"
+        qty[idx] = -abs(qty[idx])
+    qty[40] = 5000.0
+    cust = [f"CUST{rng.integers(1, 120)}" if rng.random() > 0.2 else None for _ in range(n)]
+    countries = rng.choice(["United Kingdom", "Germany", "France", "Netherlands"], size=n, p=[0.75, 0.1, 0.1, 0.05])
+    df = pd.DataFrame(
+        {
+            "InvoiceNo": inv,
+            "StockCode": [f"SKU{rng.integers(100, 300)}" for _ in range(n)],
+            "Quantity": qty,
+            "InvoiceDate": dates.astype(str),
+            "UnitPrice": price,
+            "CustomerID": cust,
+            "Country": countries,
+        }
+    )
+    # Add 15 exact duplicates
+    df = pd.concat([df, df.iloc[:15]], ignore_index=True)
+    df.to_csv(path, index=False)
+    return path
+
+
+def _make_synthetic_classification_csv(path: Path, n: int = 900) -> Path:
+    rng = np.random.default_rng(7)
+    age = rng.integers(20, 75, size=n)
+    balance = np.round(rng.normal(1500, 1200, size=n), 2)
+    duration = np.round(rng.exponential(220, size=n), 1)
+    campaign = rng.integers(1, 10, size=n)
+    job = rng.choice(["admin", "technician", "management", "blue-collar", "unknown"], size=n, p=[0.25, 0.25, 0.2, 0.2, 0.1])
+    contact = rng.choice(["cellular", "telephone", "unknown"], size=n, p=[0.6, 0.2, 0.2])
+    logits = -2.6 + 0.006 * duration + 0.0003 * balance - 0.12 * campaign + (contact == "cellular") * 0.8
+    probs = 1.0 / (1.0 + np.exp(-logits))
+    y = np.where(rng.random(n) < probs, "yes", "no")
+    df = pd.DataFrame(
+        {
+            "age": age,
+            "job": job,
+            "balance": balance,
+            "contact": contact,
+            "duration": duration,
+            "campaign": campaign,
+            "y": y,
+        }
+    )
+    df.to_csv(path, index=False)
+    return path
+
+
+def test_end_to_end_commerce_regression_v3(tmp_path: Path) -> None:
+    csv_path = _make_synthetic_commerce_csv(tmp_path / "commerce.csv")
+    out_dir = tmp_path / "out_commerce"
+    cfg = AgentConfig(use_llm=False, pipeline_version="v3_full_agent", output_dir=out_dir, export_pdf=True)
+    agent = DataPulseAgent(config=cfg)
+    res = agent.run(csv_path, dataset_name="Synthetic Commerce")
+
+    assert res["inferred_task"] == "regression"
+    assert res["inferred_target"] == "TotalAmount"
+    assert res["cleaning_audit"]["cancelled_removed"] >= 30
+    assert res["cleaning_audit"]["duplicates_removed"] >= 15
+    assert res["cleaning_audit"]["after"]["quality_score"]["overall"] > res["cleaning_audit"]["before"]["quality_score"]["overall"]
+    assert res["stats_report"]["statsmodels_econometric"]["model_type"].startswith("Statsmodels OLS")
+    assert len(res["ml_report"]["leaderboard"]) >= 3
+    assert len(res["chart_paths"]) >= 5
+    assert res["critic_result"]["passed"] is True
+    assert res["critic_result"]["grounding_rate"] >= 0.95
+    assert Path(res["markdown_report_path"]).exists()
+    assert Path(res["pdf_report_path"]).exists()
+    assert Path(res["pdf_report_path"]).stat().st_size > 10_000
+
+
+def test_end_to_end_binary_classification_v3(tmp_path: Path) -> None:
+    csv_path = _make_synthetic_classification_csv(tmp_path / "bank.csv")
+    out_dir = tmp_path / "out_bank"
+    cfg = AgentConfig(use_llm=False, pipeline_version="v3_full_agent", target_column="y", output_dir=out_dir, export_pdf=True)
+    agent = DataPulseAgent(config=cfg)
+    res = agent.run(csv_path, dataset_name="Synthetic Bank")
+
+    assert res["inferred_task"] == "binary_classification"
+    assert res["cleaning_audit"]["sentinel_cells_resolved"] > 50
+    assert res["stats_report"]["significant_after_fdr_005"] >= 1
+    assert "Logit" in res["stats_report"]["statsmodels_econometric"]["model_type"]
+    assert res["ml_report"]["best_metric_name"] == "ROC-AUC"
+    assert res["ml_report"]["best_metric_value"] > 0.65
+    assert res["critic_result"]["passed"] is True
+
+
+def test_v1_baseline_vs_v3_and_hallucination_guard(tmp_path: Path) -> None:
+    csv_path = _make_synthetic_classification_csv(tmp_path / "bank.csv")
+    res_v1 = DataPulseAgent(
+        config=AgentConfig(use_llm=False, pipeline_version="v1_baseline", target_column="y", output_dir=tmp_path / "v1", export_pdf=False)
+    ).run(csv_path)
+    res_v3 = DataPulseAgent(
+        config=AgentConfig(use_llm=False, pipeline_version="v3_full_agent", target_column="y", output_dir=tmp_path / "v3", export_pdf=False)
+    ).run(csv_path)
+
+    eval_v1 = evaluate_report_quality(res_v1["report_markdown"], res_v1["evidence_ledger"], res_v1["profile"], None, {})
+    eval_v3 = res_v3["critic_result"]
+    assert eval_v3["overall_score"] > eval_v1.overall_score + 15.0
+
+    # Inject fabricated numbers -> Critic must detect them
+    fabricated = res_v3["report_markdown"] + "\n虚假测试：模型准确率达到 99.91%，收益提升 87,654.32 元。\n"
+    halluc_check = evaluate_report_quality(
+        fabricated, res_v3["evidence_ledger"], res_v3["profile"], res_v3["stats_report"], res_v3["chart_paths"]
+    )
+    assert any("99.91" in n or "87,654.32" in n for n in halluc_check.unverified_numbers)

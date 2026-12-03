@@ -1,0 +1,1345 @@
+{
+  "meta": {
+    "dataset_name": "UCI Bank Marketing Full",
+    "pipeline_version": "v3_full_agent",
+    "llm_backend": "Deterministic Verified Engine (DeepSeek-compatible: deepseek-chat)",
+    "inferred_task": "binary_classification",
+    "inferred_target": "y",
+    "target_inference_reason": "User-specified target column."
+  },
+  "profile_summary": {
+    "raw_rows": 45211,
+    "raw_cols": 17,
+    "memory_mb": 8.07,
+    "duplicate_rows": 0,
+    "duplicate_pct": 0.0,
+    "total_missing_cells": 0,
+    "missing_cell_pct": 0.0,
+    "total_sentinel_cells": 52124,
+    "cancelled_invoice_rows": 0,
+    "raw_quality_score": {
+      "overall": 94.88,
+      "completeness": 100.0,
+      "uniqueness": 100.0,
+      "validity": 95.8,
+      "consistency": 79.65
+    },
+    "numeric_cols": [
+      "age",
+      "balance",
+      "day",
+      "duration",
+      "campaign",
+      "pdays",
+      "previous"
+    ],
+    "categorical_cols": [
+      "job",
+      "marital",
+      "education",
+      "default",
+      "housing",
+      "loan",
+      "contact",
+      "month",
+      "poutcome",
+      "y"
+    ],
+    "datetime_cols": [],
+    "id_cols": [],
+    "columns_brief": {
+      "age": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 77,
+        "mean": 40.9362,
+        "median": 39.0,
+        "std": 10.6188,
+        "skewness": 0.685,
+        "extreme_outlier_pct": 0.01,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "job": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 12,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.64,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "marital": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 3,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "education": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 4,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 4.11,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "default": {
+        "semantic_type": "binary",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "balance": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 7168,
+        "mean": 1362.2721,
+        "median": 448.0,
+        "std": 3044.7658,
+        "skewness": 8.36,
+        "extreme_outlier_pct": 5.4,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "housing": {
+        "semantic_type": "binary",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "loan": {
+        "semantic_type": "binary",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "contact": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 3,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 28.8,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "day": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 31,
+        "mean": 15.8064,
+        "median": 16.0,
+        "std": 8.3225,
+        "skewness": 0.093,
+        "extreme_outlier_pct": 0.0,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "month": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 12,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "duration": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 1573,
+        "mean": 258.1631,
+        "median": 180.0,
+        "std": 257.5278,
+        "skewness": 3.144,
+        "extreme_outlier_pct": 2.55,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "campaign": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 48,
+        "mean": 2.7638,
+        "median": 2.0,
+        "std": 3.098,
+        "skewness": 4.899,
+        "extreme_outlier_pct": 3.23,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "pdays": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 559,
+        "mean": 40.1978,
+        "median": -1.0,
+        "std": 100.1287,
+        "skewness": 2.616,
+        "extreme_outlier_pct": 0.0,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "previous": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 41,
+        "mean": 0.5803,
+        "median": 0.0,
+        "std": 2.3034,
+        "skewness": 41.846,
+        "extreme_outlier_pct": 0.0,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "poutcome": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 4,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 81.75,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "y": {
+        "semantic_type": "binary",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      }
+    }
+  },
+  "cleaning_audit": {
+    "strategy": {
+      "drop_duplicates": true,
+      "missing_col_drop_threshold": 0.6,
+      "remove_negative_target": false,
+      "winsorize_outliers": true,
+      "iqr_multiplier": 3.0,
+      "parse_datetimes": true,
+      "sentinel_strings": [
+        "unknown",
+        "Unknown",
+        "UNKNOWN",
+        "N/A",
+        "na",
+        "null",
+        "None",
+        "?",
+        "-"
+      ],
+      "rationale": "Standard tabular cleaning: normalize sentinel strings, deduplicate rows, drop sparse columns (>60% missing), impute numerics/categoricals, and cap 3×IQR outliers."
+    },
+    "before": {
+      "rows": 45211,
+      "cols": 17,
+      "missing_cells": 0,
+      "missing_pct": 0.0,
+      "memory_mb": 8.07,
+      "quality_score": {
+        "overall": 94.88,
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 95.8,
+        "consistency": 79.65
+      }
+    },
+    "after": {
+      "rows": 45211,
+      "cols": 20,
+      "missing_cells": 0,
+      "missing_pct": 0.0,
+      "memory_mb": 8.67,
+      "quality_score": {
+        "overall": 99.6,
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 98.4,
+        "consistency": 100.0
+      }
+    },
+    "rows_retained_pct": 100.0,
+    "quality_gain": 4.72,
+    "duplicates_removed": 0,
+    "cancelled_removed": 0,
+    "invalid_tx_removed": 0,
+    "sentinel_cells_resolved": 52124,
+    "imputed_cells": 52124,
+    "outliers_capped": 3074,
+    "capped_columns": {
+      "age": {
+        "capped_count": 3,
+        "capped_pct": 0.01,
+        "lower_bound": -12.0,
+        "upper_bound": 93.0,
+        "method": "3.0xIQR"
+      },
+      "balance": {
+        "capped_count": 454,
+        "capped_pct": 1.0,
+        "lower_bound": -867.95,
+        "upper_bound": 18014.35,
+        "method": "p0.5-p99.5"
+      },
+      "duration": {
+        "capped_count": 1155,
+        "capped_pct": 2.55,
+        "lower_bound": -545.0,
+        "upper_bound": 967.0,
+        "method": "3.0xIQR"
+      },
+      "campaign": {
+        "capped_count": 1462,
+        "capped_pct": 3.23,
+        "lower_bound": -5.0,
+        "upper_bound": 9.0,
+        "method": "3.0xIQR"
+      }
+    },
+    "dropped_columns": [],
+    "steps": [
+      {
+        "step": "Sentinel Normalization",
+        "detail": "Normalized 52,124 sentinel strings (unknown, Unknown, UNKNOWN, N/A...) into structured missing values; created 3 missingness indicators.",
+        "rows_affected": 52124
+      },
+      {
+        "step": "Adaptive Imputation",
+        "detail": "Resolved 52,124 missing cells: job (filled='blue-collar'); education (filled='secondary'); contact (filled='Unknown_Category'); poutcome (filled='Unknown_Category')",
+        "rows_affected": 52124
+      },
+      {
+        "step": "Extreme Outlier Winsorization",
+        "detail": "Winsorized 3,074 extreme outlier values across 4 numeric column(s) to stabilize regression & ML variance.",
+        "rows_affected": 3074
+      }
+    ]
+  },
+  "feature_engineering": {
+    "n_created_features": 5,
+    "created_features": [
+      {
+        "name": "log1p_duration",
+        "category": "skewness_transform",
+        "rationale": "Log1p stabilization for heavy-tailed `duration` (raw skewness=1.67)"
+      },
+      {
+        "name": "log1p_previous",
+        "category": "skewness_transform",
+        "rationale": "Log1p stabilization for heavy-tailed `previous` (raw skewness=41.85)"
+      },
+      {
+        "name": "job_freq_enc",
+        "category": "frequency_encoding",
+        "rationale": "Normalized category prevalence encoding for `job` (11 categories)"
+      },
+      {
+        "name": "month_freq_enc",
+        "category": "frequency_encoding",
+        "rationale": "Normalized category prevalence encoding for `month` (12 categories)"
+      },
+      {
+        "name": "poutcome_freq_enc",
+        "category": "frequency_encoding",
+        "rationale": "Normalized category prevalence encoding for `poutcome` (4 categories)"
+      }
+    ],
+    "leakage_excluded_predictors": [],
+    "total_features_after_engineering": 25,
+    "rfm_summary": null,
+    "top_mutual_information_features": [
+      {
+        "feature": "log1p_duration",
+        "mutual_information": 0.0719,
+        "spearman_corr": 0.3425
+      },
+      {
+        "feature": "duration",
+        "mutual_information": 0.071,
+        "spearman_corr": 0.3425
+      },
+      {
+        "feature": "poutcome_freq_enc",
+        "mutual_information": 0.0355,
+        "spearman_corr": -0.188
+      },
+      {
+        "feature": "pdays",
+        "mutual_information": 0.0264,
+        "spearman_corr": 0.1541
+      },
+      {
+        "feature": "month_freq_enc",
+        "mutual_information": 0.026,
+        "spearman_corr": -0.1672
+      },
+      {
+        "feature": "balance",
+        "mutual_information": 0.0208,
+        "spearman_corr": 0.1003
+      },
+      {
+        "feature": "poutcome_was_unknown",
+        "mutual_information": 0.0208,
+        "spearman_corr": -0.1671
+      },
+      {
+        "feature": "contact_was_unknown",
+        "mutual_information": 0.0152,
+        "spearman_corr": -0.1509
+      },
+      {
+        "feature": "age",
+        "mutual_information": 0.0138,
+        "spearman_corr": -0.0087
+      },
+      {
+        "feature": "log1p_previous",
+        "mutual_information": 0.0123,
+        "spearman_corr": 0.1691
+      },
+      {
+        "feature": "previous",
+        "mutual_information": 0.0119,
+        "spearman_corr": 0.1691
+      },
+      {
+        "feature": "job_freq_enc",
+        "mutual_information": 0.0116,
+        "spearman_corr": -0.0611
+      }
+    ]
+  },
+  "statistical_analysis": {
+    "sample_size_used": 45211,
+    "positive_class": "yes",
+    "normality_tests": [
+      {
+        "column": "age",
+        "n": 45211,
+        "skewness": 0.684,
+        "excess_kurtosis": 0.315,
+        "jarque_bera_stat": 3713.84,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "balance",
+        "n": 45211,
+        "skewness": 3.719,
+        "excess_kurtosis": 17.473,
+        "jarque_bera_stat": 679372.18,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "day",
+        "n": 45211,
+        "skewness": 0.093,
+        "excess_kurtosis": -1.06,
+        "jarque_bera_stat": 2181.56,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "duration",
+        "n": 45211,
+        "skewness": 1.665,
+        "excess_kurtosis": 2.516,
+        "jarque_bera_stat": 32825.25,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "pdays",
+        "n": 45211,
+        "skewness": 2.616,
+        "excess_kurtosis": 6.934,
+        "jarque_bera_stat": 142133.04,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "previous",
+        "n": 45211,
+        "skewness": 41.845,
+        "excess_kurtosis": 4506.362,
+        "jarque_bera_stat": 38267915786.52,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "log1p_duration",
+        "n": 45211,
+        "skewness": -0.562,
+        "excess_kurtosis": 0.815,
+        "jarque_bera_stat": 3630.45,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "log1p_previous",
+        "n": 45211,
+        "skewness": 2.516,
+        "excess_kurtosis": 6.236,
+        "jarque_bera_stat": 120954.33,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      }
+    ],
+    "top_correlations": [
+      {
+        "feature_a": "previous",
+        "feature_b": "poutcome_freq_enc",
+        "pearson_r": -0.5351,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.9889,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "log1p_previous",
+        "feature_b": "poutcome_freq_enc",
+        "pearson_r": -0.8987,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.9889,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "pdays",
+        "feature_b": "previous",
+        "pearson_r": 0.4548,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.9856,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "pdays",
+        "feature_b": "log1p_previous",
+        "pearson_r": 0.7665,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.9856,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "pdays",
+        "feature_b": "poutcome_freq_enc",
+        "pearson_r": -0.8639,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.985,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "month_freq_enc",
+        "feature_b": "poutcome_freq_enc",
+        "pearson_r": 0.1179,
+        "pearson_p": 1.501963336931483e-139,
+        "spearman_rho": 0.1786,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "previous",
+        "feature_b": "month_freq_enc",
+        "pearson_r": -0.0606,
+        "pearson_p": 4.538825411201135e-38,
+        "spearman_rho": -0.1729,
+        "spearman_p": 1.743306246321074e-300
+      },
+      {
+        "feature_a": "log1p_previous",
+        "feature_b": "month_freq_enc",
+        "pearson_r": -0.1023,
+        "pearson_p": 2.083612052197707e-105,
+        "spearman_rho": -0.1729,
+        "spearman_p": 1.743306246321074e-300
+      },
+      {
+        "feature_a": "balance",
+        "feature_b": "month_freq_enc",
+        "pearson_r": -0.1027,
+        "pearson_p": 3.4864584480702246e-106,
+        "spearman_rho": -0.1617,
+        "spearman_p": 2.1334474211899124e-262
+      },
+      {
+        "feature_a": "pdays",
+        "feature_b": "month_freq_enc",
+        "pearson_r": -0.0183,
+        "pearson_p": 9.631097695840052e-05,
+        "spearman_rho": -0.1529,
+        "spearman_p": 1.1939526871822518e-234
+      },
+      {
+        "feature_a": "day",
+        "feature_b": "campaign",
+        "pearson_r": 0.1631,
+        "pearson_p": 4.88523633818229e-267,
+        "spearman_rho": 0.1393,
+        "spearman_p": 1.1176116623042156e-194
+      },
+      {
+        "feature_a": "campaign",
+        "feature_b": "poutcome_freq_enc",
+        "pearson_r": 0.1168,
+        "pearson_p": 4.1360542458488997e-137,
+        "spearman_rho": 0.1152,
+        "spearman_p": 2.8717760174632877e-133
+      }
+    ],
+    "hypothesis_tests": [
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "duration",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 492.74,
+          "Negative": 217.0241
+        },
+        "statistic": 68.3984,
+        "p_value": 0.0,
+        "nonparam_p_value": 0.0,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 1.4007,
+        "fdr_q_value": 0.0,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "poutcome_was_unknown",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 0.6402,
+          "Negative": 0.841
+        },
+        "statistic": -29.3131,
+        "p_value": 7.10876449249368e-177,
+        "nonparam_p_value": 2.4678232024886907e-276,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.5272,
+        "fdr_q_value": 2.1326293477481042e-176,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "contact_was_unknown",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 0.1002,
+          "Negative": 0.3129
+        },
+        "statistic": -44.8947,
+        "p_value": 0.0,
+        "nonparam_p_value": 5.562783620742263e-226,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.475,
+        "fdr_q_value": 0.0,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "pdays",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 68.703,
+          "Negative": 36.4214
+        },
+        "statistic": 18.9435,
+        "p_value": 7.334430455683502e-78,
+        "nonparam_p_value": 2.484117650377693e-235,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.3241,
+        "fdr_q_value": 1.4668860911367005e-77,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "previous",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 1.1704,
+          "Negative": 0.5022
+        },
+        "statistic": 18.118,
+        "p_value": 1.3557758069811292e-71,
+        "nonparam_p_value": 3.4918242604149914e-283,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.2914,
+        "fdr_q_value": 2.4403964525660324e-71,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "month",
+        "target": "y==yes",
+        "groups_compared": [
+          "mar",
+          "dec",
+          "sep",
+          "oct",
+          "apr"
+        ],
+        "group_means": {
+          "mar": 51.99,
+          "dec": 46.73,
+          "sep": 46.46,
+          "oct": 43.77,
+          "apr": 19.68
+        },
+        "statistic": 3061.8389,
+        "dof": 11,
+        "p_value": 0.0,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.2602,
+        "fdr_q_value": 0.0,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "campaign",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 2.0902,
+          "Negative": 2.6121
+        },
+        "statistic": -21.5107,
+        "p_value": 9.001339961235356e-100,
+        "nonparam_p_value": 2.6076346962079904e-71,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.2586,
+        "fdr_q_value": 2.025301491277955e-99,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "balance",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 1725.5886,
+          "Negative": 1256.7431
+        },
+        "statistic": 12.0862,
+        "p_value": 2.8389355158749148e-33,
+        "nonparam_p_value": 6.599235813909419e-101,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.1909,
+        "fdr_q_value": 3.6500599489820335e-33,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "contact",
+        "target": "y==yes",
+        "groups_compared": [
+          "cellular",
+          "telephone",
+          "Unknown_Category"
+        ],
+        "group_means": {
+          "cellular": 14.92,
+          "telephone": 13.42,
+          "Unknown_Category": 4.07
+        },
+        "statistic": 1035.7142,
+        "dof": 2,
+        "p_value": 1.251738325340495e-225,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.1514,
+        "fdr_q_value": 5.632822464032228e-225,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "housing",
+        "target": "y==yes",
+        "groups_compared": [
+          "no",
+          "yes"
+        ],
+        "group_means": {
+          "no": 16.7,
+          "yes": 7.7
+        },
+        "statistic": 874.8224,
+        "dof": 1,
+        "p_value": 2.918797605076633e-192,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.1391,
+        "fdr_q_value": 1.0507671378275879e-191,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "job",
+        "target": "y==yes",
+        "groups_compared": [
+          "student",
+          "retired",
+          "unemployed",
+          "management",
+          "admin."
+        ],
+        "group_means": {
+          "student": 28.68,
+          "retired": 22.79,
+          "unemployed": 15.5,
+          "management": 13.76,
+          "admin.": 12.2
+        },
+        "statistic": 830.5472,
+        "dof": 10,
+        "p_value": 5.575427995540738e-172,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.1355,
+        "fdr_q_value": 1.4336814845676183e-171,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "day",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 15.1583,
+          "Negative": 15.8923
+        },
+        "statistic": -5.917,
+        "p_value": 3.440956190077384e-09,
+        "nonparam_p_value": 3.326078633588935e-10,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.0882,
+        "fdr_q_value": 4.12914742809286e-09,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "age",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 41.6697,
+          "Negative": 40.8389
+        },
+        "statistic": 4.3172,
+        "p_value": 1.60524935025396e-05,
+        "nonparam_p_value": 0.06281814802472281,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.0783,
+        "fdr_q_value": 1.69967578262184e-05,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "education",
+        "target": "y==yes",
+        "groups_compared": [
+          "tertiary",
+          "secondary",
+          "primary"
+        ],
+        "group_means": {
+          "tertiary": 15.01,
+          "secondary": 10.78,
+          "primary": 8.63
+        },
+        "statistic": 223.8348,
+        "dof": 2,
+        "p_value": 2.482480175572878e-49,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.0704,
+        "fdr_q_value": 4.062240287301073e-49,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "loan",
+        "target": "y==yes",
+        "groups_compared": [
+          "no",
+          "yes"
+        ],
+        "group_means": {
+          "no": 12.66,
+          "yes": 6.68
+        },
+        "statistic": 209.617,
+        "dof": 1,
+        "p_value": 1.6650611634927562e-47,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.0681,
+        "fdr_q_value": 2.497591745239134e-47,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "marital",
+        "target": "y==yes",
+        "groups_compared": [
+          "single",
+          "divorced",
+          "married"
+        ],
+        "group_means": {
+          "single": 14.95,
+          "divorced": 11.95,
+          "married": 10.12
+        },
+        "statistic": 196.4959,
+        "dof": 2,
+        "p_value": 2.1450999986791792e-43,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.0659,
+        "fdr_q_value": 2.970138459709633e-43,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "education_was_unknown",
+        "target": "y==yes",
+        "groups_compared": [
+          "Positive (yes)",
+          "Negative"
+        ],
+        "group_means": {
+          "Positive (yes)": 0.0476,
+          "Negative": 0.0402
+        },
+        "statistic": 2.4087,
+        "p_value": 0.016036817527494338,
+        "nonparam_p_value": 0.010382671729784885,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.0375,
+        "fdr_q_value": 0.016036817527494338,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Chi-Square Independence Test",
+        "variable": "default",
+        "target": "y==yes",
+        "groups_compared": [
+          "no",
+          "yes"
+        ],
+        "group_means": {
+          "no": 11.8,
+          "yes": 6.38
+        },
+        "statistic": 22.2022,
+        "dof": 1,
+        "p_value": 2.4538606753508356e-06,
+        "effect_size_name": "Cramér's V",
+        "effect_size": 0.0222,
+        "fdr_q_value": 2.76059325976969e-06,
+        "significant_fdr_005": true
+      }
+    ],
+    "total_hypothesis_tests": 18,
+    "significant_after_fdr_005": 18,
+    "statsmodels_econometric": {
+      "model_type": "Statsmodels Binary Logit (Standardized Predictors)",
+      "positive_class": "yes",
+      "n_obs": 45211,
+      "pseudo_r2_mcfadden": 0.2714,
+      "llr_stat": 8857.67,
+      "llr_pvalue": 0.0,
+      "aic": 23791.29,
+      "bic": 23869.76,
+      "max_vif": 4.593,
+      "coefficients": [
+        {
+          "feature": "duration",
+          "log_odds_beta": 1.0591,
+          "odds_ratio": 2.8838,
+          "std_err": 0.0145,
+          "z_stat": 73.054,
+          "p_value": 0.0,
+          "or_ci_95_low": 2.803,
+          "or_ci_95_high": 2.9669,
+          "vif": 1.002
+        },
+        {
+          "feature": "poutcome_freq_enc",
+          "log_odds_beta": -0.6676,
+          "odds_ratio": 0.5129,
+          "std_err": 0.0275,
+          "z_stat": -24.309,
+          "p_value": 1.5790657195511569e-130,
+          "or_ci_95_low": 0.4861,
+          "or_ci_95_high": 0.5413,
+          "vif": 4.593
+        },
+        {
+          "feature": "contact_was_unknown",
+          "log_odds_beta": -0.4369,
+          "odds_ratio": 0.646,
+          "std_err": 0.0258,
+          "z_stat": -16.927,
+          "p_value": 2.839173507251629e-64,
+          "or_ci_95_low": 0.6142,
+          "or_ci_95_high": 0.6796,
+          "vif": 1.324
+        },
+        {
+          "feature": "month_freq_enc",
+          "log_odds_beta": -0.411,
+          "odds_ratio": 0.663,
+          "std_err": 0.0205,
+          "z_stat": -20.055,
+          "p_value": 1.8370621598474812e-89,
+          "or_ci_95_low": 0.6369,
+          "or_ci_95_high": 0.6902,
+          "vif": 1.287
+        },
+        {
+          "feature": "pdays",
+          "log_odds_beta": -0.3117,
+          "odds_ratio": 0.7322,
+          "std_err": 0.0283,
+          "z_stat": -11.006,
+          "p_value": 3.591562866496201e-28,
+          "or_ci_95_low": 0.6926,
+          "or_ci_95_high": 0.774,
+          "vif": 4.084
+        },
+        {
+          "feature": "balance",
+          "log_odds_beta": 0.097,
+          "odds_ratio": 1.1019,
+          "std_err": 0.015,
+          "z_stat": 6.469,
+          "p_value": 9.845566754640115e-11,
+          "or_ci_95_low": 1.07,
+          "or_ci_95_high": 1.1348,
+          "vif": 1.022
+        },
+        {
+          "feature": "age",
+          "log_odds_beta": 0.0114,
+          "odds_ratio": 1.0115,
+          "std_err": 0.016,
+          "z_stat": 0.713,
+          "p_value": 0.47585922160006766,
+          "or_ci_95_low": 0.9802,
+          "or_ci_95_high": 1.0438,
+          "vif": 1.025
+        },
+        {
+          "feature": "previous",
+          "log_odds_beta": -0.0059,
+          "odds_ratio": 0.9941,
+          "std_err": 0.0149,
+          "z_stat": -0.399,
+          "p_value": 0.6896751102676639,
+          "or_ci_95_low": 0.9655,
+          "or_ci_95_high": 1.0235,
+          "vif": 1.402
+        }
+      ]
+    }
+  },
+  "ml_benchmark": {
+    "task": "binary_classification",
+    "target_column": "y",
+    "positive_class": "yes",
+    "positive_rate_pct": 11.7,
+    "n_rows_modeled": 45211,
+    "train_rows": 36168,
+    "test_rows": 9043,
+    "n_numeric_features": 15,
+    "n_categorical_features": 9,
+    "best_model": "HistGradientBoosting Classifier",
+    "best_metric_name": "ROC-AUC",
+    "best_metric_value": 0.9317,
+    "confusion_matrix": [
+      [
+        7716,
+        269
+      ],
+      [
+        545,
+        513
+      ]
+    ],
+    "leaderboard": [
+      {
+        "model": "HistGradientBoosting Classifier",
+        "roc_auc": 0.9317,
+        "pr_auc": 0.6254,
+        "f1": 0.5576,
+        "accuracy": 0.91,
+        "precision": 0.656,
+        "recall": 0.4849,
+        "fit_time_sec": 1.05
+      },
+      {
+        "model": "Random Forest Classifier",
+        "roc_auc": 0.927,
+        "pr_auc": 0.6023,
+        "f1": 0.6004,
+        "accuracy": 0.8752,
+        "precision": 0.4799,
+        "recall": 0.8015,
+        "fit_time_sec": 0.44
+      },
+      {
+        "model": "Extra Trees Classifier",
+        "roc_auc": 0.9216,
+        "pr_auc": 0.5912,
+        "f1": 0.5609,
+        "accuracy": 0.8439,
+        "precision": 0.418,
+        "recall": 0.8526,
+        "fit_time_sec": 0.29
+      },
+      {
+        "model": "Logistic Regression (Balanced)",
+        "roc_auc": 0.9082,
+        "pr_auc": 0.5615,
+        "f1": 0.5398,
+        "accuracy": 0.8324,
+        "precision": 0.3976,
+        "recall": 0.8403,
+        "fit_time_sec": 0.12
+      }
+    ],
+    "feature_importances": [
+      {
+        "feature": "duration",
+        "importance_mean": 0.21766,
+        "importance_std": 0.00606
+      },
+      {
+        "feature": "month_freq_enc",
+        "importance_mean": 0.0529,
+        "importance_std": 0.00148
+      },
+      {
+        "feature": "contact_was_unknown",
+        "importance_mean": 0.03187,
+        "importance_std": 0.00435
+      },
+      {
+        "feature": "day",
+        "importance_mean": 0.01609,
+        "importance_std": 0.00132
+      },
+      {
+        "feature": "month",
+        "importance_mean": 0.01325,
+        "importance_std": 0.00091
+      },
+      {
+        "feature": "poutcome_freq_enc",
+        "importance_mean": 0.01296,
+        "importance_std": 0.00086
+      },
+      {
+        "feature": "housing",
+        "importance_mean": 0.00726,
+        "importance_std": 0.00069
+      },
+      {
+        "feature": "campaign",
+        "importance_mean": 0.00244,
+        "importance_std": 0.00066
+      },
+      {
+        "feature": "pdays",
+        "importance_mean": 0.00236,
+        "importance_std": 0.00036
+      },
+      {
+        "feature": "age",
+        "importance_mean": 0.00195,
+        "importance_std": 0.00083
+      },
+      {
+        "feature": "balance",
+        "importance_mean": 0.00145,
+        "importance_std": 0.00028
+      },
+      {
+        "feature": "contact",
+        "importance_mean": 0.00103,
+        "importance_std": 0.00051
+      }
+    ]
+  },
+  "charts": [
+    {
+      "key": "data_quality_audit",
+      "filename": "01_data_quality_audit.png",
+      "rel_path": "charts/01_data_quality_audit.png",
+      "caption": "图 1：自动数据清洗前后五维数据质量得分提升与原始字段缺陷诊断"
+    },
+    {
+      "key": "target_distribution",
+      "filename": "02_target_distribution.png",
+      "rel_path": "charts/02_target_distribution.png",
+      "caption": "图 2：目标变量 `y` 分布形态与关键对比分析"
+    },
+    {
+      "key": "correlation_heatmap",
+      "filename": "03_correlation_heatmap.png",
+      "rel_path": "charts/03_correlation_heatmap.png",
+      "caption": "图 3：核心数值特征与衍生特征相关性热力图"
+    },
+    {
+      "key": "statistical_insights",
+      "filename": "04_statistical_insights.png",
+      "rel_path": "charts/04_statistical_insights.png",
+      "caption": "图 4：FDR 多重检验校正效应量排序与核心时序/分组动态分析"
+    },
+    {
+      "key": "statsmodels_econometric",
+      "filename": "05_statsmodels_econometric.png",
+      "rel_path": "charts/05_statsmodels_econometric.png",
+      "caption": "图 5：Statsmodels 计量回归标准化系数/优势比及 95% 置信区间森林图"
+    },
+    {
+      "key": "ml_benchmark_diagnostics",
+      "filename": "06_ml_benchmark_diagnostics.png",
+      "rel_path": "charts/06_ml_benchmark_diagnostics.png",
+      "caption": "图 6：机器学习多模型性能评估、特征重要性与测试集预测诊断"
+    }
+  ],
+  "_verified_number_count": 915,
+  "_verified_numbers_sample": [
+    -8019.0,
+    -867.95,
+    -627.0,
+    -545.0,
+    -98.89,
+    -98.5,
+    -89.87,
+    -86.39,
+    -66.76,
+    -56.2,
+    -53.51,
+    -44.8947,
+    -43.69,
+    -41.1,
+    -39.9,
+    -31.17,
+    -29.3131,
+    -24.309,
+    -21.5107,
+    -20.055,
+    -19.56,
+    -18.8,
+    -17.29,
+    -16.927,
+    -16.72
+  ]
+}

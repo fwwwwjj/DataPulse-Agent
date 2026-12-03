@@ -1,0 +1,936 @@
+{
+  "meta": {
+    "dataset_name": "UCI Online Retail",
+    "pipeline_version": "v3_full_agent",
+    "llm_backend": "Deterministic Verified Engine (DeepSeek-compatible: deepseek-chat)",
+    "inferred_task": "regression",
+    "inferred_target": "TotalAmount",
+    "target_inference_reason": "Detected e-commerce transaction schema (Quantity × UnitPrice); derived `TotalAmount` as primary revenue regression target."
+  },
+  "profile_summary": {
+    "raw_rows": 541909,
+    "raw_cols": 8,
+    "memory_mb": 69.34,
+    "duplicate_rows": 5268,
+    "duplicate_pct": 0.97,
+    "total_missing_cells": 136534,
+    "missing_cell_pct": 3.15,
+    "total_sentinel_cells": 47,
+    "cancelled_invoice_rows": 9288,
+    "raw_quality_score": {
+      "overall": 95.55,
+      "completeness": 95.28,
+      "uniqueness": 96.11,
+      "validity": 91.92,
+      "consistency": 100.0
+    },
+    "numeric_cols": [
+      "Quantity",
+      "UnitPrice"
+    ],
+    "categorical_cols": [
+      "Country"
+    ],
+    "datetime_cols": [
+      "InvoiceDate"
+    ],
+    "id_cols": [
+      "InvoiceNo",
+      "StockCode",
+      "Description",
+      "CustomerID"
+    ],
+    "columns_brief": {
+      "InvoiceNo": {
+        "semantic_type": "id_or_text",
+        "missing_pct": 0.0,
+        "nunique": 25900,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "StockCode": {
+        "semantic_type": "id_or_text",
+        "missing_pct": 0.0,
+        "nunique": 4070,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "Description": {
+        "semantic_type": "id_or_text",
+        "missing_pct": 0.27,
+        "nunique": 4223,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.01,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "Quantity": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 722,
+        "mean": 9.5522,
+        "median": 3.0,
+        "std": 218.0812,
+        "skewness": -0.264,
+        "extreme_outlier_pct": 4.06,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "InvoiceDate": {
+        "semantic_type": "datetime",
+        "missing_pct": 0.0,
+        "nunique": 23260,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": null,
+        "min_date": "2010-12-01 08:26:00",
+        "max_date": "2011-12-09 12:50:00",
+        "span_days": 373
+      },
+      "UnitPrice": {
+        "semantic_type": "numeric_continuous",
+        "missing_pct": 0.0,
+        "nunique": 1630,
+        "mean": 4.6111,
+        "median": 2.08,
+        "std": 96.7599,
+        "skewness": 186.507,
+        "extreme_outlier_pct": 2.37,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "CustomerID": {
+        "semantic_type": "id_or_text",
+        "missing_pct": 24.93,
+        "nunique": 4372,
+        "mean": 15287.6906,
+        "median": 15152.0,
+        "std": 1713.6003,
+        "skewness": 0.03,
+        "extreme_outlier_pct": 0.0,
+        "sentinel_pct": null,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      },
+      "Country": {
+        "semantic_type": "categorical",
+        "missing_pct": 0.0,
+        "nunique": 38,
+        "mean": null,
+        "median": null,
+        "std": null,
+        "skewness": null,
+        "extreme_outlier_pct": null,
+        "sentinel_pct": 0.0,
+        "min_date": null,
+        "max_date": null,
+        "span_days": null
+      }
+    }
+  },
+  "cleaning_audit": {
+    "strategy": {
+      "drop_duplicates": true,
+      "missing_col_drop_threshold": 0.6,
+      "remove_negative_target": true,
+      "winsorize_outliers": true,
+      "iqr_multiplier": 3.0,
+      "parse_datetimes": true,
+      "sentinel_strings": [
+        "unknown",
+        "Unknown",
+        "UNKNOWN",
+        "N/A",
+        "na",
+        "null",
+        "None",
+        "?",
+        "-"
+      ],
+      "rationale": "E-commerce transactional data detected: filter cancelled ('C') invoices, non-positive quantities/prices, exact duplicates, and extreme wholesale outliers via Winsorization."
+    },
+    "before": {
+      "rows": 541909,
+      "cols": 8,
+      "missing_cells": 136534,
+      "missing_pct": 3.15,
+      "memory_mb": 69.34,
+      "quality_score": {
+        "overall": 95.55,
+        "completeness": 95.28,
+        "uniqueness": 96.11,
+        "validity": 91.92,
+        "consistency": 100.0
+      }
+    },
+    "after": {
+      "rows": 524878,
+      "cols": 10,
+      "missing_cells": 0,
+      "missing_pct": 0.0,
+      "memory_mb": 66.54,
+      "quality_score": {
+        "overall": 98.52,
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 94.07,
+        "consistency": 100.0
+      }
+    },
+    "rows_retained_pct": 96.86,
+    "quality_gain": 2.97,
+    "duplicates_removed": 5268,
+    "cancelled_removed": 9251,
+    "invalid_tx_removed": 2512,
+    "sentinel_cells_resolved": 47,
+    "imputed_cells": 132186,
+    "outliers_capped": 10280,
+    "capped_columns": {
+      "Quantity": {
+        "capped_count": 2611,
+        "capped_pct": 0.5,
+        "lower_bound": 1.0,
+        "upper_bound": 160.0,
+        "method": "p0.5-p99.5"
+      },
+      "UnitPrice": {
+        "capped_count": 3351,
+        "capped_pct": 0.64,
+        "lower_bound": 0.19,
+        "upper_bound": 24.96,
+        "method": "p0.5-p99.5"
+      },
+      "TotalAmount": {
+        "capped_count": 4318,
+        "capped_pct": 0.82,
+        "lower_bound": 0.42,
+        "upper_bound": 296.8,
+        "method": "p0.5-p99.5"
+      }
+    },
+    "dropped_columns": [],
+    "steps": [
+      {
+        "step": "Sentinel Normalization",
+        "detail": "Normalized 47 sentinel strings (unknown, Unknown, UNKNOWN, N/A...) into structured missing values; created 0 missingness indicators.",
+        "rows_affected": 47
+      },
+      {
+        "step": "Exact Deduplication",
+        "detail": "Removed 5,268 exact duplicate rows (0.97%).",
+        "rows_affected": 5268
+      },
+      {
+        "step": "Cancelled Transaction Filtering",
+        "detail": "Filtered 9,251 cancelled/credit-note rows (`InvoiceNo` prefixed with 'C').",
+        "rows_affected": 9251
+      },
+      {
+        "step": "Invalid Quantity/Price Filtering",
+        "detail": "Removed 2,512 rows with non-positive `Quantity` or `UnitPrice`.",
+        "rows_affected": 2512
+      },
+      {
+        "step": "Derived Revenue Target",
+        "detail": "Constructed `TotalAmount = Quantity × UnitPrice` on valid transactions.",
+        "rows_affected": 524878
+      },
+      {
+        "step": "Datetime Parsing",
+        "detail": "Parsed 1 datetime column(s) into standard datetime64: ['InvoiceDate'].",
+        "rows_affected": 524878
+      },
+      {
+        "step": "Adaptive Imputation",
+        "detail": "Resolved 132,186 missing cells: CustomerID (tagged 132,186 anonymous IDs)",
+        "rows_affected": 132186
+      },
+      {
+        "step": "Extreme Outlier Winsorization",
+        "detail": "Winsorized 10,280 extreme outlier values across 3 numeric column(s) to stabilize regression & ML variance.",
+        "rows_affected": 10280
+      }
+    ]
+  },
+  "feature_engineering": {
+    "n_created_features": 9,
+    "created_features": [
+      {
+        "name": "InvoiceDate_month",
+        "category": "temporal",
+        "rationale": "Monthly seasonality extracted from `InvoiceDate`"
+      },
+      {
+        "name": "InvoiceDate_dayofweek",
+        "category": "temporal",
+        "rationale": "Weekly cycle (0=Mon..6=Sun) extracted from `InvoiceDate`"
+      },
+      {
+        "name": "InvoiceDate_hour",
+        "category": "temporal",
+        "rationale": "Intraday hour-of-day pattern from `InvoiceDate`"
+      },
+      {
+        "name": "InvoiceDate_is_weekend",
+        "category": "temporal",
+        "rationale": "Weekend indicator from `InvoiceDate`"
+      },
+      {
+        "name": "invoice_line_count",
+        "category": "behavioral_aggregation",
+        "rationale": "Number of distinct line items within the same `InvoiceNo` basket"
+      },
+      {
+        "name": "customer_tx_frequency",
+        "category": "behavioral_aggregation",
+        "rationale": "Log-scaled historical transaction frequency per `CustomerID` (RFM-Frequency proxy)"
+      },
+      {
+        "name": "is_domestic_market",
+        "category": "domain_indicator",
+        "rationale": "Indicator separating primary domestic market (`United Kingdom`) from international cross-border markets"
+      },
+      {
+        "name": "log1p_invoice_line_count",
+        "category": "skewness_transform",
+        "rationale": "Log1p stabilization for heavy-tailed `invoice_line_count` (raw skewness=2.47)"
+      },
+      {
+        "name": "Country_freq_enc",
+        "category": "frequency_encoding",
+        "rationale": "Normalized category prevalence encoding for `Country` (38 categories)"
+      }
+    ],
+    "leakage_excluded_predictors": [
+      "Quantity",
+      "UnitPrice"
+    ],
+    "total_features_after_engineering": 19,
+    "rfm_summary": {
+      "unique_identified_customers": 4338,
+      "median_recency_days": 51.0,
+      "median_monetary": 657.19,
+      "mean_monetary": 1794.38,
+      "median_frequency_orders": 2.0,
+      "top_20pct_customer_revenue_share_pct": 71.59
+    },
+    "top_mutual_information_features": [
+      {
+        "feature": "customer_tx_frequency",
+        "mutual_information": 0.5422,
+        "spearman_corr": -0.2987
+      },
+      {
+        "feature": "CustomerID_is_missing",
+        "mutual_information": 0.3775,
+        "spearman_corr": -0.2508
+      },
+      {
+        "feature": "log1p_invoice_line_count",
+        "mutual_information": 0.3484,
+        "spearman_corr": -0.4162
+      },
+      {
+        "feature": "invoice_line_count",
+        "mutual_information": 0.3408,
+        "spearman_corr": -0.4162
+      },
+      {
+        "feature": "InvoiceDate_hour",
+        "mutual_information": 0.1141,
+        "spearman_corr": -0.2072
+      },
+      {
+        "feature": "InvoiceDate_month",
+        "mutual_information": 0.0929,
+        "spearman_corr": -0.0303
+      },
+      {
+        "feature": "Country_freq_enc",
+        "mutual_information": 0.0701,
+        "spearman_corr": -0.2326
+      },
+      {
+        "feature": "is_domestic_market",
+        "mutual_information": 0.0533,
+        "spearman_corr": -0.2321
+      },
+      {
+        "feature": "InvoiceDate_dayofweek",
+        "mutual_information": 0.051,
+        "spearman_corr": -0.014
+      },
+      {
+        "feature": "InvoiceDate_is_weekend",
+        "mutual_information": 0.0393,
+        "spearman_corr": -0.0866
+      }
+    ]
+  },
+  "statistical_analysis": {
+    "sample_size_used": 120000,
+    "positive_class": null,
+    "normality_tests": [
+      {
+        "column": "TotalAmount",
+        "n": 50000,
+        "skewness": 5.495,
+        "excess_kurtosis": 36.546,
+        "jarque_bera_stat": 3034133.58,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "InvoiceDate_month",
+        "n": 50000,
+        "skewness": -0.415,
+        "excess_kurtosis": -1.118,
+        "jarque_bera_stat": 4036.75,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "InvoiceDate_hour",
+        "n": 50000,
+        "skewness": 0.007,
+        "excess_kurtosis": -0.71,
+        "jarque_bera_stat": 1050.94,
+        "p_value": 6.182690938877347e-229,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "invoice_line_count",
+        "n": 50000,
+        "skewness": 2.458,
+        "excess_kurtosis": 6.543,
+        "jarque_bera_stat": 139539.97,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "customer_tx_frequency",
+        "n": 50000,
+        "skewness": 0.659,
+        "excess_kurtosis": -1.069,
+        "jarque_bera_stat": 6002.92,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "log1p_invoice_line_count",
+        "n": 50000,
+        "skewness": 0.288,
+        "excess_kurtosis": -0.324,
+        "jarque_bera_stat": 907.83,
+        "p_value": 7.380549940779901e-198,
+        "is_normal_alpha_005": false
+      },
+      {
+        "column": "Country_freq_enc",
+        "n": 50000,
+        "skewness": -2.967,
+        "excess_kurtosis": 6.803,
+        "jarque_bera_stat": 169769.68,
+        "p_value": 0.0,
+        "is_normal_alpha_005": false
+      }
+    ],
+    "top_correlations": [
+      {
+        "feature_a": "is_domestic_market",
+        "feature_b": "Country_freq_enc",
+        "pearson_r": 1.0,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.9987,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "invoice_line_count",
+        "feature_b": "customer_tx_frequency",
+        "pearson_r": 0.6769,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.6871,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "customer_tx_frequency",
+        "feature_b": "log1p_invoice_line_count",
+        "pearson_r": 0.7338,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.6871,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "InvoiceDate_dayofweek",
+        "feature_b": "InvoiceDate_is_weekend",
+        "pearson_r": 0.7098,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.5678,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "TotalAmount",
+        "feature_b": "invoice_line_count",
+        "pearson_r": -0.1372,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.4157,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "TotalAmount",
+        "feature_b": "log1p_invoice_line_count",
+        "pearson_r": -0.2479,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.4157,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "TotalAmount",
+        "feature_b": "customer_tx_frequency",
+        "pearson_r": -0.1194,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.2987,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "InvoiceDate_hour",
+        "feature_b": "invoice_line_count",
+        "pearson_r": 0.2331,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.2807,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "InvoiceDate_hour",
+        "feature_b": "log1p_invoice_line_count",
+        "pearson_r": 0.2749,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.2807,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "TotalAmount",
+        "feature_b": "Country_freq_enc",
+        "pearson_r": -0.1499,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.2297,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "TotalAmount",
+        "feature_b": "is_domestic_market",
+        "pearson_r": -0.1494,
+        "pearson_p": 0.0,
+        "spearman_rho": -0.2294,
+        "spearman_p": 0.0
+      },
+      {
+        "feature_a": "InvoiceDate_hour",
+        "feature_b": "customer_tx_frequency",
+        "pearson_r": 0.2484,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.2283,
+        "spearman_p": 0.0
+      }
+    ],
+    "hypothesis_tests": [
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "is_domestic_market",
+        "target": "TotalAmount",
+        "groups_compared": [
+          "1",
+          "0"
+        ],
+        "group_means": {
+          "1": 16.3415,
+          "0": 34.0146
+        },
+        "statistic": -35.5169,
+        "p_value": 1.159634672847985e-261,
+        "nonparam_p_value": 0.0,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.5407,
+        "fdr_q_value": 1.9327244547466416e-261,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "CustomerID_is_missing",
+        "target": "TotalAmount",
+        "groups_compared": [
+          "0",
+          "1"
+        ],
+        "group_means": {
+          "0": 19.9586,
+          "1": 11.63
+        },
+        "statistic": 43.5883,
+        "p_value": 0.0,
+        "nonparam_p_value": 0.0,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.2535,
+        "fdr_q_value": 0.0,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "Welch t-test & Mann-Whitney U",
+        "variable": "InvoiceDate_is_weekend",
+        "target": "TotalAmount",
+        "groups_compared": [
+          "0",
+          "1"
+        ],
+        "group_means": {
+          "0": 18.5541,
+          "1": 12.6068
+        },
+        "statistic": 27.3721,
+        "p_value": 1.9064221050265636e-162,
+        "nonparam_p_value": 9.284866811372316e-217,
+        "effect_size_name": "Cohen's d",
+        "effect_size": 0.1802,
+        "fdr_q_value": 2.3830276312832043e-162,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "One-way ANOVA & Kruskal-Wallis H",
+        "variable": "Country",
+        "target": "TotalAmount",
+        "groups_compared": [
+          "United Kingdom",
+          "Germany",
+          "France",
+          "EIRE",
+          "Spain",
+          "Netherlands"
+        ],
+        "group_means": {
+          "United Kingdom": 16.3415,
+          "Germany": 25.7426,
+          "France": 24.4925,
+          "EIRE": 32.0103,
+          "Spain": 23.1893,
+          "Netherlands": 112.9052
+        },
+        "statistic": 1188.9412,
+        "p_value": 0.0,
+        "nonparam_p_value": 0.0,
+        "effect_size_name": "Eta-squared (η²)",
+        "effect_size": 0.0485,
+        "fdr_q_value": 0.0,
+        "significant_fdr_005": true
+      },
+      {
+        "test_type": "One-way ANOVA & Kruskal-Wallis H",
+        "variable": "InvoiceDate_dayofweek",
+        "target": "TotalAmount",
+        "groups_compared": [
+          "3",
+          "1",
+          "0",
+          "2",
+          "4",
+          "6"
+        ],
+        "group_means": {
+          "3": 19.3889,
+          "1": 18.4526,
+          "0": 17.1703,
+          "2": 19.0255,
+          "4": 18.6888,
+          "6": 12.6068
+        },
+        "statistic": 92.6849,
+        "p_value": 9.694348404758326e-98,
+        "nonparam_p_value": 1.669811802159713e-265,
+        "effect_size_name": "Eta-squared (η²)",
+        "effect_size": 0.0038,
+        "fdr_q_value": 9.694348404758326e-98,
+        "significant_fdr_005": true
+      }
+    ],
+    "total_hypothesis_tests": 5,
+    "significant_after_fdr_005": 5,
+    "statsmodels_econometric": {
+      "model_type": "Statsmodels OLS (HC3 Heteroscedasticity-Robust SE)",
+      "n_obs": 120000,
+      "r_squared": 0.0468,
+      "adj_r_squared": 0.0467,
+      "f_statistic": 794.12,
+      "f_pvalue": 0.0,
+      "aic": 1174370.72,
+      "bic": 1174448.28,
+      "max_vif": 2.045,
+      "coefficients": [
+        {
+          "feature": "Country_freq_enc",
+          "std_beta": -4.0431,
+          "robust_se_hc3": 0.1413,
+          "t_stat": -28.61,
+          "p_value": 5.071897170362477e-180,
+          "ci_95_low": -4.3201,
+          "ci_95_high": -3.7661,
+          "vif": 1.033
+        },
+        {
+          "feature": "invoice_line_count",
+          "std_beta": -2.985,
+          "robust_se_hc3": 0.1211,
+          "t_stat": -24.639,
+          "p_value": 4.857210302727614e-134,
+          "ci_95_low": -3.2224,
+          "ci_95_high": -2.7475,
+          "vif": 1.997
+        },
+        {
+          "feature": "InvoiceDate_is_weekend",
+          "std_beta": -2.5446,
+          "robust_se_hc3": 0.1203,
+          "t_stat": -21.148,
+          "p_value": 2.9035146694265673e-99,
+          "ci_95_low": -2.7804,
+          "ci_95_high": -2.3088,
+          "vif": 2.045
+        },
+        {
+          "feature": "InvoiceDate_hour",
+          "std_beta": -2.1052,
+          "robust_se_hc3": 0.1024,
+          "t_stat": -20.551,
+          "p_value": 7.535757645249816e-94,
+          "ci_95_low": -2.3059,
+          "ci_95_high": -1.9044,
+          "vif": 1.086
+        },
+        {
+          "feature": "customer_tx_frequency",
+          "std_beta": -1.3632,
+          "robust_se_hc3": 0.1404,
+          "t_stat": -9.708,
+          "p_value": 2.783575975671388e-22,
+          "ci_95_low": -1.6384,
+          "ci_95_high": -1.088,
+          "vif": 1.98
+        },
+        {
+          "feature": "InvoiceDate_month",
+          "std_beta": 0.5167,
+          "robust_se_hc3": 0.1004,
+          "t_stat": 5.148,
+          "p_value": 2.6336230348676356e-07,
+          "ci_95_low": 0.32,
+          "ci_95_high": 0.7135,
+          "vif": 1.072
+        },
+        {
+          "feature": "InvoiceDate_dayofweek",
+          "std_beta": 0.2,
+          "robust_se_hc3": 0.1359,
+          "t_stat": 1.472,
+          "p_value": 0.14114064075299135,
+          "ci_95_low": -0.0664,
+          "ci_95_high": 0.4664,
+          "vif": 2.024
+        }
+      ]
+    }
+  },
+  "ml_benchmark": {
+    "task": "regression",
+    "target_column": "TotalAmount",
+    "n_rows_modeled": 80000,
+    "train_rows": 64000,
+    "test_rows": 16000,
+    "n_numeric_features": 10,
+    "n_categorical_features": 1,
+    "best_model": "Random Forest Regressor",
+    "best_metric_name": "R2",
+    "best_metric_value": 0.3657,
+    "leaderboard": [
+      {
+        "model": "Random Forest Regressor",
+        "r2": 0.3657,
+        "rmse": 26.3244,
+        "mae": 12.1369,
+        "mape_pct": 187.05,
+        "fit_time_sec": 0.99
+      },
+      {
+        "model": "HistGradientBoosting Regressor",
+        "r2": 0.3135,
+        "rmse": 27.3848,
+        "mae": 12.5564,
+        "mape_pct": 197.85,
+        "fit_time_sec": 2.04
+      },
+      {
+        "model": "Extra Trees Regressor",
+        "r2": 0.3,
+        "rmse": 27.6527,
+        "mae": 12.6004,
+        "mape_pct": 193.84,
+        "fit_time_sec": 0.48
+      },
+      {
+        "model": "Ridge Regression",
+        "r2": 0.1493,
+        "rmse": 30.4851,
+        "mae": 14.1677,
+        "mape_pct": 233.89,
+        "fit_time_sec": 0.05
+      }
+    ],
+    "feature_importances": [
+      {
+        "feature": "customer_tx_frequency",
+        "importance_mean": 0.30513,
+        "importance_std": 0.01082
+      },
+      {
+        "feature": "log1p_invoice_line_count",
+        "importance_mean": 0.19465,
+        "importance_std": 0.00903
+      },
+      {
+        "feature": "invoice_line_count",
+        "importance_mean": 0.16993,
+        "importance_std": 0.00757
+      },
+      {
+        "feature": "Country_freq_enc",
+        "importance_mean": 0.12613,
+        "importance_std": 0.00509
+      },
+      {
+        "feature": "InvoiceDate_month",
+        "importance_mean": 0.0777,
+        "importance_std": 0.00807
+      },
+      {
+        "feature": "InvoiceDate_hour",
+        "importance_mean": 0.0451,
+        "importance_std": 0.00581
+      },
+      {
+        "feature": "CustomerID_is_missing",
+        "importance_mean": 0.03631,
+        "importance_std": 0.00808
+      },
+      {
+        "feature": "Country",
+        "importance_mean": 0.03629,
+        "importance_std": 0.0036
+      },
+      {
+        "feature": "InvoiceDate_dayofweek",
+        "importance_mean": 0.03255,
+        "importance_std": 0.0031
+      },
+      {
+        "feature": "is_domestic_market",
+        "importance_mean": 0.00465,
+        "importance_std": 0.00049
+      },
+      {
+        "feature": "InvoiceDate_is_weekend",
+        "importance_mean": 0.00116,
+        "importance_std": 0.00057
+      }
+    ]
+  },
+  "charts": [
+    {
+      "key": "data_quality_audit",
+      "filename": "01_data_quality_audit.png",
+      "rel_path": "charts/01_data_quality_audit.png",
+      "caption": "图 1：自动数据清洗前后五维数据质量得分提升与原始字段缺陷诊断"
+    },
+    {
+      "key": "target_distribution",
+      "filename": "02_target_distribution.png",
+      "rel_path": "charts/02_target_distribution.png",
+      "caption": "图 2：目标变量 `TotalAmount` 分布形态与关键对比分析"
+    },
+    {
+      "key": "correlation_heatmap",
+      "filename": "03_correlation_heatmap.png",
+      "rel_path": "charts/03_correlation_heatmap.png",
+      "caption": "图 3：核心数值特征与衍生特征相关性热力图"
+    },
+    {
+      "key": "statistical_insights",
+      "filename": "04_statistical_insights.png",
+      "rel_path": "charts/04_statistical_insights.png",
+      "caption": "图 4：FDR 多重检验校正效应量排序与核心时序/分组动态分析"
+    },
+    {
+      "key": "statsmodels_econometric",
+      "filename": "05_statsmodels_econometric.png",
+      "rel_path": "charts/05_statsmodels_econometric.png",
+      "caption": "图 5：Statsmodels 计量回归标准化系数/优势比及 95% 置信区间森林图"
+    },
+    {
+      "key": "ml_benchmark_diagnostics",
+      "filename": "06_ml_benchmark_diagnostics.png",
+      "rel_path": "charts/06_ml_benchmark_diagnostics.png",
+      "caption": "图 6：机器学习多模型性能评估、特征重要性与测试集预测诊断"
+    }
+  ],
+  "_verified_number_count": 643,
+  "_verified_numbers_sample": [
+    -80995.0,
+    -11062.06,
+    -80.995,
+    -71.0,
+    -41.62,
+    -41.57,
+    -41.5,
+    -35.5169,
+    -32.4,
+    -29.87,
+    -28.61,
+    -26.4,
+    -25.08,
+    -24.79,
+    -24.639,
+    -23.26,
+    -23.21,
+    -22.97,
+    -22.94,
+    -21.148,
+    -20.72,
+    -20.551,
+    -18.25,
+    -16.21,
+    -14.99
+  ]
+}
