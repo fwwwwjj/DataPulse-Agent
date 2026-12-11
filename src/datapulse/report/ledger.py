@@ -5,13 +5,14 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Optional, Set
 
 from datapulse.state import CriticAssessment
 
 
 STANDARD_STAT_CONSTANTS: Set[float] = {
     0.0,
+    0.0001,
     0.001,
     0.01,
     0.05,
@@ -75,6 +76,36 @@ def _collect_numbers_recursive(obj: Any, bucket: Set[float]) -> None:
     elif isinstance(obj, (list, tuple)):
         for item in obj:
             _collect_numbers_recursive(item, bucket)
+
+
+_NUMERIC_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z_])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+\.\d+e[+-]?\d+|\d+\.\d+%?|\d+%)"
+)
+
+
+def _collect_numbers_from_text(text: str, bucket: Set[float]) -> None:
+    """Extract numeric literals embedded in deterministic tool audit/rationale strings."""
+    if not text:
+        return
+    for tok in _NUMERIC_TOKEN_RE.findall(text):
+        raw_num = tok.rstrip("%").replace(",", "")
+        try:
+            val = float(raw_num)
+        except ValueError:
+            continue
+        if math.isfinite(val):
+            bucket.add(val)
+            bucket.add(abs(val))
+
+
+def _collect_audit_text_numbers(ledger: Dict[str, Any], bucket: Set[float]) -> None:
+    """Ground numeric literals written into deterministic cleaning/feature audit descriptions."""
+    for step in ledger.get("cleaning_audit", {}).get("steps", []):
+        if isinstance(step, dict):
+            _collect_numbers_from_text(str(step.get("detail", "")), bucket)
+    for feat in ledger.get("feature_engineering", {}).get("created_features", []):
+        if isinstance(feat, dict):
+            _collect_numbers_from_text(str(feat.get("rationale", "")), bucket)
 
 
 def build_evidence_ledger(
@@ -154,6 +185,7 @@ def build_evidence_ledger(
     # Pre-harvest verified numeric pool
     num_pool: Set[float] = set(STANDARD_STAT_CONSTANTS)
     _collect_numbers_recursive(ledger, num_pool)
+    _collect_audit_text_numbers(ledger, num_pool)
     # Also harvest from full profile & full correlation matrix
     _collect_numbers_recursive(profile, num_pool)
     if stats_report:
@@ -170,14 +202,30 @@ def build_evidence_ledger(
     return ledger
 
 
-def _is_number_verified(val: float, ledger_pool: Set[float]) -> bool:
-    # Exact match against standard statistical thresholds (e.g. 0.05, 95, 100) — never fuzzy-match constants!
+def _compute_rounding_tolerance(val: float, raw_token: Optional[str] = None) -> float:
+    """Compute rounding tolerance scaled to the displayed decimal precision of a numeric token."""
+    if raw_token is not None:
+        cleaned = raw_token.strip().rstrip("%").replace(",", "").lower()
+        if "e" in cleaned:
+            return max(abs(val) * 0.01, 1e-12)
+        if "." in cleaned:
+            decimals = len(cleaned.split(".", 1)[1])
+            half_ulp = 0.55 * (10.0 ** (-decimals))
+            return max(half_ulp, abs(val) * 1e-4)
+        return 0.55
+    if abs(val) < 1.0:
+        return max(0.0055, abs(val) * 0.005)
+    return max(0.055, abs(val) * 0.0025)
+
+
+def _is_number_verified(val: float, ledger_pool: Set[float], raw_token: Optional[str] = None) -> bool:
+    # Exact match against standard statistical thresholds (e.g. 0.0001, 0.05, 95, 100) — never fuzzy-match constants!
     if val in STANDARD_STAT_CONSTANTS or abs(val) in STANDARD_STAT_CONSTANTS:
         return True
     if val in ledger_pool or abs(val) in ledger_pool:
         return True
-    # Tight rounding tolerance for legitimate 1-2 decimal formatting (e.g., 83.462 -> 83.46 or 83.5)
-    tol = max(0.055, abs(val) * 0.0025)
+    # Decimal-precision-aware rounding tolerance (e.g., 0.9317 -> 0.93 passes, while fake 0.9612 or 0.0321 is caught)
+    tol = _compute_rounding_tolerance(val, raw_token)
     for ref in ledger_pool:
         if abs(val - ref) <= tol or abs(abs(val) - ref) <= tol:
             return True
@@ -195,6 +243,7 @@ def evaluate_report_quality(
     # Rebuild numeric pool strictly from deterministic Evidence Ledger outputs
     pool: Set[float] = set()
     _collect_numbers_recursive(ledger, pool)
+    _collect_audit_text_numbers(ledger, pool)
     _collect_numbers_recursive(profile, pool)
     if stats_report:
         _collect_numbers_recursive(stats_report.get("correlation_matrix", {}), pool)
@@ -227,10 +276,7 @@ def evaluate_report_quality(
     cleaned_text = re.sub(r"^\s*\d+\.\s+", " ", cleaned_text, flags=re.MULTILINE)
 
     # Extract meaningful numeric tokens (comma numbers with optional decimals, floats, percentages, scientific)
-    tokens = re.findall(
-        r"(?<![A-Za-z_])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+\.\d+e[+-]?\d+|\d+\.\d+%?|\d+%)",
-        cleaned_text,
-    )
+    tokens = _NUMERIC_TOKEN_RE.findall(cleaned_text)
     verified_cnt = 0
     unverified: List[str] = []
     for tok in tokens:
@@ -239,7 +285,7 @@ def evaluate_report_quality(
             val = float(raw_num)
         except ValueError:
             continue
-        if _is_number_verified(val, pool):
+        if _is_number_verified(val, pool, raw_token=tok):
             verified_cnt += 1
         else:
             if tok not in unverified:

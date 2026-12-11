@@ -142,7 +142,7 @@ DataPulse-Agent/
 │       ├── ledger.py                   # Verified Evidence Ledger 与防幻觉 Critic 审校器
 │       ├── writer.py                   # DeepSeek / 核验双引擎结构化报告生成器
 │       └── exporter.py                 # Markdown + ReportLab 中文出版级 PDF 导出器
-├── tests/test_pipeline.py              # 单元与端到端自动化测试（3/3 Passed）
+├── tests/test_pipeline.py              # 单元与端到端自动化测试（4/4 Passed）
 ├── data/sample_ecommerce.csv           # 仓库自带 2,535 行演示数据（开箱即测）
 └── outputs/
     ├── online_retail/                  # 541,909 行真实电商数据完整自动生成报告 (.md/.pdf/charts)

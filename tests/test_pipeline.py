@@ -125,3 +125,37 @@ def test_v1_baseline_vs_v3_and_hallucination_guard(tmp_path: Path) -> None:
         fabricated, res_v3["evidence_ledger"], res_v3["profile"], res_v3["stats_report"], res_v3["chart_paths"]
     )
     assert any("99.91" in n or "87,654.32" in n for n in halluc_check.unverified_numbers)
+
+
+def test_critic_precision_aware_hallucination_guard() -> None:
+    """Critic should accept legitimate rounding & audit-string numbers while catching subtle decimal hallucinations."""
+    ledger = {
+        "cleaning_audit": {
+            "steps": [{"step": "Exact Deduplication", "detail": "Removed 5,268 exact duplicate rows (0.97%)."}]
+        },
+        "feature_engineering": {
+            "created_features": [
+                {"name": "log1p_x", "rationale": "Log1p stabilization for heavy-tailed `x` (raw skewness=2.47)"}
+            ]
+        },
+        "statistical_analysis": {"hypothesis_tests": [{"p_value": 1.2e-20, "effect_size": 0.4123}]},
+        "ml_benchmark": {"best_metric_value": 0.9317, "leaderboard": [{"roc_auc": 0.9317}]},
+    }
+    valid_md = (
+        "## 执行摘要\n数据清洗剔除 5,268 行重复（占比 0.97%），原始偏度为 2.47。\n"
+        "## 数据画像与质量诊断\n## 自动数据清洗审计\n## 探索性分析与特征工程\n"
+        "## 统计假设检验与Statsmodels\n假设检验 p < 0.0001（FDR 校正，Cohen's d = 0.41，Statsmodels 95% 置信区间）。\n"
+        "## 机器学习多模型评估\n最优模型 ROC-AUC = 0.93（精确值 0.9317）。\n"
+        "## 行动建议与局限性\n短期与中期落地路线图。\n"
+    )
+    ok = evaluate_report_quality(valid_md, ledger, {}, ledger["statistical_analysis"], {})
+    assert ok.unverified_numbers == []
+    assert ok.grounding_rate == 1.0
+
+    # Subtle small-decimal hallucinations that would slip past a coarse ±0.055 tolerance must be caught
+    subtle_fake = valid_md + "\n补充结论：子群 ROC-AUC 达 0.9612，次要检验 p = 0.0321，基线误差 0.0042。\n"
+    bad = evaluate_report_quality(subtle_fake, ledger, {}, ledger["statistical_analysis"], {})
+    assert "0.9612" in bad.unverified_numbers
+    assert "0.0321" in bad.unverified_numbers
+    assert "0.0042" in bad.unverified_numbers
+    assert bad.passed is False
