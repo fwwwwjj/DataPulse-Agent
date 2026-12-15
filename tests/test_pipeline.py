@@ -9,6 +9,7 @@ import pytest
 
 from datapulse.config import AgentConfig
 from datapulse.graph import DataPulseAgent
+from datapulse.llm_client import DeepSeekClient
 from datapulse.report.ledger import evaluate_report_quality
 
 
@@ -159,3 +160,42 @@ def test_critic_precision_aware_hallucination_guard() -> None:
     assert "0.0321" in bad.unverified_numbers
     assert "0.0042" in bad.unverified_numbers
     assert bad.passed is False
+
+
+def test_deepseek_client_resilience_and_content_normalization() -> None:
+    """DeepSeekClient should strip reasoning traces, handle structured content, and fall back safely on API errors."""
+    client = DeepSeekClient(AgentConfig(use_llm=False))
+
+    class _FakeResponse:
+        def __init__(self, content):
+            self.content = content
+
+    class _FakeBackend:
+        def __init__(self, responses):
+            self._responses = list(responses)
+
+        def invoke(self, _messages):
+            item = self._responses.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return _FakeResponse(item)
+
+    client._client = _FakeBackend(
+        [
+            RuntimeError("rate limit exceeded"),
+            [
+                {"type": "reasoning", "text": "internal scratchpad 99.99%"},
+                {"type": "text", "text": "<think>hidden thought</think>\nFinal verified summary."},
+            ],
+            "```json\n{\"drop_duplicates\": true, \"iqr_multiplier\": 2.5}\n```",
+            "[1, 2, 3]",
+        ]
+    )
+
+    assert client.invoke_text("sys", "usr") is None
+    assert client.last_error == "RuntimeError: rate limit exceeded"
+    assert client.invoke_text("sys", "usr") == "Final verified summary."
+    assert client.last_error is None
+    assert client.invoke_json("sys", "usr") == {"drop_duplicates": True, "iqr_multiplier": 2.5}
+    assert client.invoke_json("sys", "usr") is None
+    assert client.calls_count == 4

@@ -3,10 +3,35 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any, Dict, Optional
 
 from datapulse.config import AgentConfig
+
+logger = logging.getLogger(__name__)
+
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
+
+
+def _extract_text_content(content: Any) -> str:
+    """Normalize LangChain message content (str or structured block list) to clean text."""
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, dict):
+                if part.get("type") in {"thinking", "reasoning"}:
+                    continue
+                if "text" in part:
+                    parts.append(str(part["text"]))
+                elif "content" in part:
+                    parts.append(str(part["content"]))
+            elif part is not None:
+                parts.append(str(part))
+        text = "\n".join(parts)
+    else:
+        text = "" if content is None else str(content)
+    return _THINK_BLOCK_RE.sub("", text).strip()
 
 
 class DeepSeekClient:
@@ -20,6 +45,7 @@ class DeepSeekClient:
     def __init__(self, config: AgentConfig) -> None:
         self.config = config
         self.calls_count: int = 0
+        self.last_error: Optional[str] = None
         self._client = None
 
         if self.config.has_live_llm:
@@ -54,16 +80,21 @@ class DeepSeekClient:
         from langchain_core.messages import HumanMessage, SystemMessage
 
         self.calls_count += 1
-        response = self._client.invoke(
-            [
-                SystemMessage(content=system_prompt),
-                HumanMessage(content=user_prompt),
-            ]
-        )
-        content = response.content
-        if isinstance(content, list):
-            content = "\n".join(str(part) for part in content)
-        return str(content).strip()
+        self.last_error = None
+        try:
+            response = self._client.invoke(
+                [
+                    SystemMessage(content=system_prompt),
+                    HumanMessage(content=user_prompt),
+                ]
+            )
+        except Exception as exc:
+            self.last_error = f"{type(exc).__name__}: {exc}"
+            logger.warning("DeepSeek API call failed; falling back to deterministic engine (%s)", self.last_error)
+            return None
+
+        cleaned = _extract_text_content(getattr(response, "content", ""))
+        return cleaned or None
 
     def invoke_json(self, system_prompt: str, user_prompt: str) -> Optional[Dict[str, Any]]:
         """Invoke DeepSeek and robustly extract a JSON object from its response."""
@@ -71,8 +102,6 @@ class DeepSeekClient:
         if not raw:
             return None
         cleaned = raw.strip()
-        # Strip <think>...</think> blocks if deepseek-reasoner is used
-        cleaned = re.sub(r"<think>.*?</think>", "", cleaned, flags=re.DOTALL).strip()
         # Extract JSON fenced block if present
         match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL)
         if match:
@@ -83,6 +112,7 @@ class DeepSeekClient:
             if start != -1 and end != -1 and end > start:
                 cleaned = cleaned[start : end + 1]
         try:
-            return json.loads(cleaned)
+            parsed = json.loads(cleaned)
         except json.JSONDecodeError:
             return None
+        return parsed if isinstance(parsed, dict) else None
