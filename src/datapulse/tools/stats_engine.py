@@ -283,6 +283,78 @@ def run_statistical_analysis(
                     }
                 )
 
+        elif task == "multiclass_classification":
+            y_cls = sample[target_column].astype(str)
+            # Numeric features vs multiclass target: One-way ANOVA + Kruskal-Wallis H + Eta-squared
+            mc_num_tests = 0
+            for col in num_cols:
+                if col == target_column or col.startswith("log1p_") or col.endswith("_freq_enc"):
+                    continue
+                grouped = sample.groupby(y_cls)[col]
+                groups = []
+                group_labels = []
+                for g_name, g_series in grouped:
+                    arr = g_series.dropna().astype(float).values
+                    if len(arr) >= 10:
+                        groups.append(arr)
+                        group_labels.append(str(g_name))
+                if len(groups) < 2:
+                    continue
+                f_stat, p_val = stats.f_oneway(*groups)
+                _, h_p = stats.kruskal(*groups)
+                if np.isnan(f_stat) or np.isnan(p_val):
+                    continue
+                all_vals = np.concatenate(groups)
+                grand_mean = float(np.mean(all_vals))
+                ss_between = float(sum(len(g) * (np.mean(g) - grand_mean) ** 2 for g in groups))
+                ss_total = float(np.sum((all_vals - grand_mean) ** 2))
+                eta_sq = ss_between / ss_total if ss_total > 1e-12 else 0.0
+                hypothesis_tests.append(
+                    {
+                        "test_type": "One-way ANOVA & Kruskal-Wallis H",
+                        "variable": col,
+                        "target": target_column,
+                        "groups_compared": group_labels,
+                        "group_means": {
+                            lbl: round(float(np.mean(arr)), 4)
+                            for lbl, arr in zip(group_labels, groups)
+                        },
+                        "statistic": round(float(f_stat), 4),
+                        "p_value": float(p_val),
+                        "nonparam_p_value": float(h_p),
+                        "effect_size_name": "Eta-squared (η²)",
+                        "effect_size": round(float(eta_sq), 4),
+                    }
+                )
+                mc_num_tests += 1
+                if mc_num_tests >= 8:
+                    break
+
+            # Categorical features vs multiclass target: Chi-square + Cramér's V
+            for col in cat_cols[:6]:
+                ct = pd.crosstab(sample[col].astype(str), y_cls)
+                if ct.shape[0] < 2 or ct.shape[1] < 2:
+                    continue
+                chi2_stat, p_val, dof, _ = stats.chi2_contingency(ct.values)
+                cv = _cramers_v(ct.values, float(chi2_stat))
+                dominant_shares = (ct.max(axis=1) / ct.sum(axis=1) * 100.0).sort_values(ascending=False).head(5)
+                hypothesis_tests.append(
+                    {
+                        "test_type": "Chi-Square Independence Test",
+                        "variable": col,
+                        "target": target_column,
+                        "groups_compared": [str(k) for k in dominant_shares.index.tolist()],
+                        "group_means": {
+                            str(k): round(float(v), 2) for k, v in dominant_shares.items()
+                        },
+                        "statistic": round(float(chi2_stat), 4),
+                        "dof": int(dof),
+                        "p_value": float(p_val),
+                        "effect_size_name": "Cramér's V",
+                        "effect_size": round(cv, 4),
+                    }
+                )
+
     # Apply Benjamini-Hochberg FDR multiple-testing correction across all hypothesis tests
     if hypothesis_tests:
         raw_p = [max(min(t["p_value"], 1.0), 0.0) for t in hypothesis_tests]

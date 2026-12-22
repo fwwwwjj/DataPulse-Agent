@@ -48,6 +48,16 @@ def _select_positive_class(series: pd.Series) -> Any:
     return series.value_counts().index[-1]
 
 
+def _safe_stratify(y_arr: np.ndarray | pd.Series, test_size: float = 0.20) -> Optional[Any]:
+    """Return stratify target only when every class has enough samples for a valid split."""
+    vc = pd.Series(y_arr).value_counts()
+    if len(vc) < 2 or int(vc.min()) < 2:
+        return None
+    if int(round(len(y_arr) * test_size)) < len(vc):
+        return None
+    return y_arr
+
+
 def _prepare_features(
     df: pd.DataFrame,
     profile: Dict[str, Any],
@@ -93,10 +103,11 @@ def run_ml_benchmark(
     work_df = df.copy()
     if len(work_df) > max_rows:
         if task in ("binary_classification", "multiclass_classification") and target_column:
+            strat = _safe_stratify(work_df[target_column].astype(str), test_size=1.0 - max_rows / len(work_df))
             work_df, _ = train_test_split(
                 work_df,
                 train_size=max_rows,
-                stratify=work_df[target_column].astype(str),
+                stratify=strat,
                 random_state=random_state,
             )
         else:
@@ -294,7 +305,7 @@ def run_ml_benchmark(
         y = (work_df[target_column] == pos_class).astype(int).values
         pos_rate = round(float(y.mean() * 100.0), 2)
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=0.20, stratify=y, random_state=random_state
+            X, y, test_size=0.20, stratify=_safe_stratify(y, 0.20), random_state=random_state
         )
 
         models = [
@@ -430,7 +441,7 @@ def run_ml_benchmark(
     # Multiclass Classification
     codes, uniques = pd.factorize(work_df[target_column].astype(str))
     X_train, X_test, y_train, y_test = train_test_split(
-        X, codes, test_size=0.20, stratify=codes, random_state=random_state
+        X, codes, test_size=0.20, stratify=_safe_stratify(codes, 0.20), random_state=random_state
     )
     models = [
         ("Logistic Regression", linear_pre, LogisticRegression(max_iter=500, random_state=random_state)),
@@ -445,6 +456,7 @@ def run_ml_benchmark(
             HistGradientBoostingClassifier(max_iter=150, max_depth=8, random_state=random_state),
         ),
     ]
+    best_cm = None
     for name, pre, est in models:
         t0 = time.perf_counter()
         pipe = Pipeline([("pre", pre), ("model", est)])
@@ -458,8 +470,34 @@ def run_ml_benchmark(
         )
         if f1_m > best_score:
             best_score, best_name, best_pipe = f1_m, name, pipe
+            best_cm = confusion_matrix(y_test, preds).tolist()
 
     leaderboard.sort(key=lambda r: r["f1_macro"], reverse=True)
+    imp_n = min(len(X_test), 5_000)
+    perm = permutation_importance(
+        best_pipe,
+        X_test.iloc[:imp_n],
+        y_test[:imp_n],
+        scoring="f1_macro",
+        n_repeats=5,
+        random_state=random_state,
+        n_jobs=-1,
+    )
+    feat_imps = [
+        {
+            "feature": f,
+            "importance_mean": round(float(m), 5),
+            "importance_std": round(float(s), 5),
+        }
+        for f, m, s in zip(all_features, perm.importances_mean, perm.importances_std)
+    ]
+    feat_imps.sort(key=lambda r: r["importance_mean"], reverse=True)
+    diagnostics = {
+        "task": "multiclass_classification",
+        "best_model": best_name,
+        "confusion_matrix": best_cm,
+        "classes": [str(u) for u in uniques],
+    }
     return (
         {
             "task": "multiclass_classification",
@@ -468,11 +506,14 @@ def run_ml_benchmark(
             "n_rows_modeled": int(len(work_df)),
             "train_rows": int(len(X_train)),
             "test_rows": int(len(X_test)),
+            "n_numeric_features": len(num_features),
+            "n_categorical_features": len(cat_features),
             "best_model": best_name,
             "best_metric_name": "F1-Macro",
             "best_metric_value": round(best_score, 4),
+            "confusion_matrix": best_cm,
             "leaderboard": leaderboard,
-            "feature_importances": [],
+            "feature_importances": feat_imps[:12],
         },
-        {},
+        diagnostics,
     )

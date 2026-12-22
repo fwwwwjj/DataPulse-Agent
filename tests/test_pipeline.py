@@ -199,3 +199,56 @@ def test_deepseek_client_resilience_and_content_normalization() -> None:
     assert client.invoke_json("sys", "usr") == {"drop_duplicates": True, "iqr_multiplier": 2.5}
     assert client.invoke_json("sys", "usr") is None
     assert client.calls_count == 4
+
+
+def _make_synthetic_multiclass_edge_csv(path: Path, n: int = 600) -> Path:
+    rng = np.random.default_rng(123)
+    tier = rng.choice(["low", "medium", "high"], size=n, p=[0.4, 0.35, 0.25])
+    base = np.where(tier == "low", 20.0, np.where(tier == "medium", 55.0, 90.0))
+    score = np.round(base + rng.normal(0.0, 8.0, size=n), 2)
+    tenure = np.where(tier == "low", rng.integers(1, 12, size=n), np.where(tier == "medium", rng.integers(8, 28, size=n), rng.integers(20, 60, size=n)))
+    channel = np.where(
+        tier == "high",
+        rng.choice(["enterprise", "partner", "web"], size=n, p=[0.7, 0.2, 0.1]),
+        np.where(
+            tier == "medium",
+            rng.choice(["enterprise", "partner", "web"], size=n, p=[0.2, 0.6, 0.2]),
+            rng.choice(["enterprise", "partner", "web"], size=n, p=[0.1, 0.2, 0.7]),
+        ),
+    )
+    df = pd.DataFrame(
+        {
+            "score": score,
+            "tenure_months": tenure,
+            "channel": channel,
+            "all_null_col": [np.nan] * n,
+            "all_sentinel_col": ["unknown"] * n,
+            "zero_var_num": [42.0] * n,
+            "zero_var_cat": ["FIXED"] * n,
+            "tier": tier,
+        }
+    )
+    df.to_csv(path, index=False)
+    return path
+
+
+def test_edge_cases_all_null_zero_variance_and_multiclass(tmp_path: Path) -> None:
+    """Pipeline should drop all-null/all-sentinel/zero-variance columns and run multiclass stats & ML explainability."""
+    csv_path = _make_synthetic_multiclass_edge_csv(tmp_path / "multiclass_edge.csv")
+    out_dir = tmp_path / "out_mc"
+    cfg = AgentConfig(use_llm=False, pipeline_version="v3_full_agent", target_column="tier", output_dir=out_dir, export_pdf=False)
+    agent = DataPulseAgent(config=cfg)
+    res = agent.run(csv_path, dataset_name="Synthetic Multiclass Edge")
+
+    assert res["inferred_task"] == "multiclass_classification"
+    assert "all_null_col" in res["cleaning_audit"]["dropped_columns"]
+    assert "all_sentinel_col" in res["cleaning_audit"]["dropped_columns"]
+    assert "zero_var_num" in res["cleaning_audit"]["constant_columns_dropped"]
+    assert "zero_var_cat" in res["cleaning_audit"]["constant_columns_dropped"]
+    assert res["stats_report"]["total_hypothesis_tests"] >= 2
+    assert res["stats_report"]["significant_after_fdr_005"] >= 1
+    assert res["ml_report"]["n_classes"] == 3
+    assert res["ml_report"]["best_metric_name"] == "F1-Macro"
+    assert res["ml_report"]["best_metric_value"] > 0.65
+    assert len(res["ml_report"]["feature_importances"]) >= 2
+    assert res["critic_result"]["passed"] is True

@@ -138,7 +138,7 @@ def clean_dataset(
     # 4. Drop sparse columns exceeding native missingness threshold (preserve sentinel-informative categoricals)
     dropped_cols: List[str] = []
     for col in list(cleaned.columns):
-        if col == target_column or col in sentinel_touched_cols:
+        if col == target_column or (col in sentinel_touched_cols and cleaned[col].notna().sum() > 0):
             continue
         if cleaned[col].isna().mean() > strategy.missing_col_drop_threshold:
             cleaned = cleaned.drop(columns=[col])
@@ -203,6 +203,8 @@ def clean_dataset(
             imputed_summary.append(f"{col} (tagged {na_cnt:,} anonymous IDs)")
         elif pd.api.types.is_numeric_dtype(cleaned[col]):
             med = float(cleaned[col].median())
+            if pd.isna(med):
+                med = 0.0
             cleaned[col] = cleaned[col].fillna(med)
             imputed_cells += na_cnt
             imputed_summary.append(f"{col} (median={med:.2f})")
@@ -221,6 +223,23 @@ def clean_dataset(
                 "step": "Adaptive Imputation",
                 "detail": f"Resolved {imputed_cells:,} missing cells: " + "; ".join(imputed_summary[:6]),
                 "rows_affected": imputed_cells,
+            }
+        )
+
+    # 7b. Zero-variance / constant column pruning
+    constant_cols_dropped: List[str] = []
+    for col in list(cleaned.columns):
+        if col == target_column or col in id_set:
+            continue
+        if int(cleaned[col].nunique(dropna=True)) <= 1:
+            cleaned = cleaned.drop(columns=[col])
+            constant_cols_dropped.append(col)
+    if constant_cols_dropped:
+        steps.append(
+            {
+                "step": "Zero-Variance Column Pruning",
+                "detail": f"Dropped {len(constant_cols_dropped)} zero-variance/constant column(s): {constant_cols_dropped}.",
+                "rows_affected": len(constant_cols_dropped),
             }
         )
 
@@ -322,6 +341,7 @@ def clean_dataset(
         "outliers_capped": outliers_capped,
         "capped_columns": capped_cols,
         "dropped_columns": dropped_cols,
+        "constant_columns_dropped": constant_cols_dropped,
         "steps": steps,
     }
     return cleaned, audit
