@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -32,25 +34,71 @@ COMMON_TARGET_NAMES = [
 ]
 
 
+def _detect_delimiter(sample_lines: List[str], suffix: str = ".csv") -> str:
+    """Infer field delimiter across ',', ';', '\\t', and '|' using row-width consistency."""
+    default_sep = "\t" if suffix == ".tsv" else ","
+    if not sample_lines:
+        return default_sep
+
+    sample_text = "".join(sample_lines)
+    best_sep = default_sep
+    best_score: Optional[Tuple[float, int, int]] = None
+
+    for cand in (",", ";", "\t", "|"):
+        try:
+            rows = [r for r in csv.reader(io.StringIO(sample_text), delimiter=cand) if r]
+        except csv.Error:
+            continue
+        if not rows:
+            continue
+        header_cols = len(rows[0])
+        if header_cols < 2:
+            continue
+        if len(rows) == 1:
+            consistency = 1.0
+        else:
+            body_lens = [len(r) for r in rows[1:]]
+            consistency = sum(1 for n in body_lens if n == header_cols) / len(body_lens)
+        tsv_bonus = 1 if (suffix == ".tsv" and cand == "\t") else 0
+        score = (round(consistency, 4), tsv_bonus, header_cols)
+        if best_score is None or score > best_score:
+            best_score = score
+            best_sep = cand
+
+    return best_sep
+
+
 def load_dataframe(path: str | Path) -> pd.DataFrame:
-    """Load CSV, Parquet, or Excel file robustly with delimiter and encoding fallback."""
+    """Load CSV, TSV, Parquet, or Excel file robustly with delimiter and encoding fallback."""
     file_path = Path(path)
     suffix = file_path.suffix.lower()
     if suffix == ".parquet":
         return pd.read_parquet(file_path)
-    if suffix in (".xlsx", ".xls"):
+    if suffix == ".xlsx":
         return pd.read_excel(file_path, engine="openpyxl")
+    if suffix == ".xls":
+        return pd.read_excel(file_path)
 
-    # CSV: auto-detect encoding and delimiter (comma vs semicolon)
-    for enc in ("utf-8-sig", "utf-8", "latin1", "gbk"):
+    # Delimited text (CSV/TSV): try CJK encodings (GB18030/GBK) before the lossless latin1 fallback
+    last_sep = "\t" if suffix == ".tsv" else ","
+    for enc in ("utf-8-sig", "utf-8", "gb18030", "gbk", "latin1"):
         try:
-            with open(file_path, "r", encoding=enc, errors="strict") as fh:
-                sample_line = fh.readline()
-            sep = ";" if sample_line.count(";") > sample_line.count(",") else ","
+            sample_lines: List[str] = []
+            chars_read = 0
+            with open(file_path, "r", encoding=enc, errors="strict", newline="") as fh:
+                while len(sample_lines) < 25 and chars_read < 65_536:
+                    line = fh.readline()
+                    if not line:
+                        break
+                    chars_read += len(line)
+                    if line.strip():
+                        sample_lines.append(line)
+            sep = _detect_delimiter(sample_lines, suffix=suffix)
+            last_sep = sep
             return pd.read_csv(file_path, sep=sep, encoding=enc, low_memory=False)
         except (UnicodeDecodeError, pd.errors.ParserError):
             continue
-    return pd.read_csv(file_path, encoding="latin1", low_memory=False)
+    return pd.read_csv(file_path, sep=last_sep, encoding="latin1", low_memory=False)
 
 
 def _shannon_entropy(series: pd.Series) -> float:

@@ -11,6 +11,7 @@ from datapulse.config import AgentConfig
 from datapulse.graph import DataPulseAgent
 from datapulse.llm_client import DeepSeekClient
 from datapulse.report.ledger import evaluate_report_quality
+from datapulse.tools.profiler import load_dataframe
 
 
 def _make_synthetic_commerce_csv(path: Path, n: int = 800) -> Path:
@@ -252,3 +253,41 @@ def test_edge_cases_all_null_zero_variance_and_multiclass(tmp_path: Path) -> Non
     assert res["ml_report"]["best_metric_value"] > 0.65
     assert len(res["ml_report"]["feature_importances"]) >= 2
     assert res["critic_result"]["passed"] is True
+
+
+def test_load_dataframe_gbk_tsv_pipe_and_quoted_delimiters(tmp_path: Path) -> None:
+    """load_dataframe should decode GBK/GB18030 Chinese CSVs and sniff TSV, pipe, and quoted-header delimiters."""
+    # 1. GBK-encoded Chinese CSV (previously corrupted by latin1 before gbk)
+    gbk_csv = tmp_path / "chinese_gbk.csv"
+    gbk_csv.write_bytes("编号,城市,金额\n1,北京,128.5\n2,上海,256.0\n3,深圳,310.2\n".encode("gbk"))
+    df_gbk = load_dataframe(gbk_csv)
+    assert list(df_gbk.columns) == ["编号", "城市", "金额"]
+    assert df_gbk["城市"].tolist() == ["北京", "上海", "深圳"]
+
+    # 2. GBK CSV with pure-ASCII header and Chinese body rows
+    gbk_ascii_hdr = tmp_path / "ascii_header_gbk.csv"
+    gbk_ascii_hdr.write_bytes("id,region,amount\n1,华东,100\n2,华南,200\n".encode("gbk"))
+    df_gbk2 = load_dataframe(gbk_ascii_hdr)
+    assert df_gbk2["region"].tolist() == ["华东", "华南"]
+
+    # 3. Tab-delimited TSV with embedded commas inside text values
+    tsv_path = tmp_path / "metrics.tsv"
+    tsv_path.write_text('id\tdesc\tscore\n1\t"alpha, beta, gamma"\t91.5\n2\t"delta, epsilon"\t84.0\n', encoding="utf-8")
+    df_tsv = load_dataframe(tsv_path)
+    assert list(df_tsv.columns) == ["id", "desc", "score"]
+    assert len(df_tsv) == 2
+    assert df_tsv.loc[0, "desc"] == "alpha, beta, gamma"
+
+    # 4. Pipe-delimited file
+    pipe_path = tmp_path / "records.csv"
+    pipe_path.write_text("id|category|value\n1|A|10\n2|B|20\n", encoding="utf-8")
+    df_pipe = load_dataframe(pipe_path)
+    assert list(df_pipe.columns) == ["id", "category", "value"]
+    assert df_pipe["value"].tolist() == [10, 20]
+
+    # 5. Semicolon CSV whose quoted header contains more commas than semicolons
+    semi_path = tmp_path / "quoted_semi.csv"
+    semi_path.write_text('"Sales, Q1, Total";Region;Amount\n100;North;500\n200;South;600\n', encoding="utf-8")
+    df_semi = load_dataframe(semi_path)
+    assert list(df_semi.columns) == ["Sales, Q1, Total", "Region", "Amount"]
+    assert df_semi["Amount"].tolist() == [500, 600]

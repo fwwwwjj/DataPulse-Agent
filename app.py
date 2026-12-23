@@ -78,8 +78,8 @@ with st.sidebar:
     selected_builtin = None
     if data_source == "上传自定义 CSV 文件":
         uploaded_file = st.file_uploader(
-            "上传 CSV / Excel 文件（支持大规模表格）",
-            type=["csv", "xlsx", "parquet"],
+            "上传 CSV / TSV / Excel / Parquet 文件（支持大规模表格）",
+            type=["csv", "tsv", "xlsx", "parquet"],
         )
     else:
         candidates = {}
